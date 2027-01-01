@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+
+// Ключ подписи лежит вне репозитория: keystore.properties с полями storeFile, storePassword, keyAlias, keyPassword.
+// Без него APK подписывается обычным отладочным ключом.
+def keyFile = rootProject.file('keystore.properties')
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    namespace 'ru.aaeditor'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'ru.aaeditor'
+        minSdk 24
+        targetSdk 34
+        versionCode 11
+        versionName "1.7"
+    }
+    if (keyFile.exists()) signingConfigs { debug { storeFile rootProject.file(key.storeFile); storePassword key.storePassword; keyAlias key.keyAlias; keyPassword key.keyPassword } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    buildTypes { release { signingConfig signingConfigs.debug } }
+    lint { disable 'GradleDependency', 'OldTargetApi' }
+}
+
+dependencies { implementation 'org.tukaani:xz:1.9' }
